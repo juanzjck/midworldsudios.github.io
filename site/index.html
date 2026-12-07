@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MidWorld Studios — Infernal Retribution</title>
+<meta name="description" content="MidWorld Studios makes 2D pixel-art games. Now building Infernal Retribution, a roguelike descent through Dante's Inferno where every death strengthens your bloodline.">
+<meta property="og:title" content="Infernal Retribution — MidWorld Studios">
+<meta property="og:description" content="Die. Inherit. Descend. A 2D roguelike through Dante's Inferno.">
+<meta property="og:image" content="img/templar.png">
+<link rel="icon" type="image/png" href="img/logo-midworld.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Pixelify+Sans:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fog:#A6A7BA;      /* limbo: the card paper */
+  --mist:#7C8AA3;
+  --tide:#336878;     /* card frame teal */
+  --deep:#1A2F4E;
+  --ink:#0D1838;
+  --abyss:#070B1F;
+  --bone:#E8F0FB;
+  --soul:#8FE3F5;     /* sword-glow accent */
+  --blood:#B8323A;
+  --u:4px;            /* one art pixel */
+  --display:"Jacquard 24", serif;
+  --body:"Pixelify Sans", system-ui, sans-serif;
+  --label:"Silkscreen", monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--abyss);color:var(--bone);font:400 18px/1.55 var(--body);-webkit-font-smoothing:none}
+img{display:block}
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+a{color:inherit}
+:focus-visible{outline:var(--u) solid var(--soul);outline-offset:var(--u)}
+.wrap{width:min(1160px,100% - 48px);margin-inline:auto}
+.label{font:400 12px/1.4 var(--label);letter-spacing:.12em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:.95}
+h2{font-size:clamp(56px,8vw,104px)}
+h3{font-size:44px}
+
+/* pixel-notched box */
+.notch{clip-path:polygon(0 var(--u),var(--u) var(--u),var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)))}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;font:400 14px/1 var(--label);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer;
+  background:var(--ink);color:var(--bone);box-shadow:inset calc(var(--u) * -1) calc(var(--u) * -1) 0 rgba(0,0,0,.45),inset var(--u) var(--u) 0 rgba(255,255,255,.12);transition:transform .08s steps(2)}
+.btn:hover{transform:translateY(calc(var(--u) * -1))}
+.btn:active{transform:translateY(0);box-shadow:inset var(--u) var(--u) 0 rgba(0,0,0,.45)}
+.btn--soul{background:var(--soul);color:var(--ink)}
+.btn--ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 var(--u) var(--ink)}
+
+/* dithered seam between depths */
+.seam{--g:8px;height:calc(var(--g) * 3);
+  background:
+    linear-gradient(var(--from),var(--from)) top/100% var(--g) no-repeat,
+    conic-gradient(var(--from) 25%,var(--to) 0 50%,var(--from) 0 75%,var(--to) 0) 0 var(--g)/calc(var(--g) * 2) calc(var(--g) * 2)}
+
+/* ---------- nav ---------- */
+.nav{position:absolute;top:0;left:0;right:0;z-index:10;padding:20px 0}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand img{height:44px;width:auto;filter:drop-shadow(0 0 0 var(--ink))}
+.brand span{font:400 13px/1.1 var(--label);letter-spacing:.1em}
+.nav ul{display:flex;gap:28px;list-style:none}
+.nav ul a{font:400 12px var(--label);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+.nav ul a:hover{text-decoration:underline;text-decoration-thickness:var(--u);text-underline-offset:6px}
+
+/* ---------- hero / limbo ---------- */
+.limbo{background:var(--fog);color:var(--ink);position:relative;overflow:hidden;min-height:min(100svh,920px);display:flex;align-items:flex-end}
+.limbo .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:end;gap:40px;padding-top:120px}
+.limbo .copy{padding-bottom:80px;position:relative;z-index:2}
+.limbo .eyebrow{color:var(--tide);margin-bottom:20px}
+.limbo .game-logo{width:min(380px,100%);height:auto;margin-bottom:28px}
+.limbo h1{font-size:clamp(60px,7.4vw,118px);letter-spacing:-.01em;margin-bottom:24px}
+.limbo h1 em{font-style:normal;color:var(--tide)}
+.limbo p.lede{max-width:34ch;font-size:20px;margin-bottom:32px}
+.cta{display:flex;flex-wrap:wrap;gap:16px}
+.stage{position:relative;height:100%;display:flex;justify-content:center;align-items:flex-end;z-index:1}
+.stage .hero-sprite{--px:5;height:calc(144px * var(--px) * .82);width:auto;position:relative;z-index:2;margin-bottom:28px}
+.stage::after{content:"";position:absolute;bottom:28px;left:50%;width:70%;height:20px;transform:translateX(-46%);background:#77788A;z-index:1;
+  clip-path:polygon(4% 0,96% 0,96% 25%,100% 25%,100% 75%,96% 75%,96% 100%,4% 100%,4% 75%,0 75%,0 25%,4% 25%)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:28px;background:var(--mist)}
+/* rising souls */
+.souls{position:absolute;inset:0;pointer-events:none;z-index:0}
+.souls i{position:absolute;bottom:-12px;width:var(--s,8px);height:var(--s,8px);background:var(--bone);opacity:.0;animation:rise var(--d,12s) steps(48) infinite;animation-delay:var(--w,0s)}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.7}70%{opacity:.45}100%{transform:translate(var(--x,20px),-92vh);opacity:0}}
+
+/* ---------- descent rail ---------- */
+.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:18px;mix-blend-mode:difference}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:#fff;font:400 10px var(--label);letter-spacing:.1em;text-transform:uppercase}
+.rail a span{opacity:0;transform:translateX(6px);transition:opacity .15s steps(3),transform .15s steps(3)}
+.rail a i{width:8px;height:8px;background:#fff;opacity:.45}
+.rail a:hover span,.rail a[aria-current] span{opacity:1;transform:none}
+.rail a[aria-current] i{opacity:1;width:16px}
+
+/* ---------- section shell ---------- */
+.depth{padding:120px 0}
+.depth header{display:grid;grid-template-columns:auto 1fr;gap:12px 40px;align-items:end;margin-bottom:64px}
+.depth header .label{grid-column:1/-1;color:var(--soul)}
+.depth header p{max-width:46ch;justify-self:end;font-size:19px}
+
+/* ---------- the game ---------- */
+.game{background:var(--tide)}
+.game header .label{color:var(--bone);opacity:.75}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pillar{background:var(--deep);padding:32px 28px 36px}
+.pillar svg{width:48px;height:48px;margin-bottom:20px;shape-rendering:crispEdges}
+.pillar h3{font-size:40px;margin-bottom:12px;color:var(--soul)}
+.status{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px}
+.status span{padding:8px 14px;background:var(--ink)}
+
+/* ---------- bloodline (character select) ---------- */
+.bloodline{background:var(--deep)}
+.select{display:grid;grid-template-columns:300px 1fr;gap:32px}
+.roster{display:flex;flex-direction:column;gap:10px}
+.roster button{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:14px;padding:10px 14px;background:var(--ink);color:var(--bone);border:0;cursor:pointer;text-align:left;font:inherit}
+.roster button .thumb{width:64px;height:64px;background:var(--abyss);display:grid;place-items:center;overflow:hidden}
+.roster button .thumb img{height:64px;width:auto;object-fit:cover;object-position:top;--px:1}
+.roster button b{display:block;font:400 12px var(--label);letter-spacing:.08em;text-transform:uppercase}
+.roster button small{font-size:15px;opacity:.7}
+.roster button[aria-selected=true]{background:var(--soul);color:var(--ink)}
+.roster button[aria-selected=true] .thumb{background:var(--ink)}
+.roster button:not([aria-selected=true]):hover{box-shadow:inset 0 0 0 var(--u) var(--soul)}
+.screen{background:var(--ink);display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;min-height:520px;position:relative}
+.screen .plinth{display:flex;align-items:flex-end;justify-content:center;padding:40px 20px 0;
+  background:repeating-linear-gradient(0deg,transparent 0 calc(var(--u) * 6),rgba(143,227,245,.05) 0 calc(var(--u) * 7)),var(--abyss)}
+.screen .plinth img{height:calc(var(--h) * 3px);width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+.screen .info{padding:44px 40px}
+.screen .info .label{color:var(--soul);margin-bottom:10px}
+.screen .info h3{font-size:clamp(48px,5vw,72px);margin-bottom:6px}
+.screen .info .weapon{font:400 13px var(--label);letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-bottom:24px}
+.screen dl{display:grid;grid-template-columns:110px 1fr;gap:14px 18px}
+.screen dt{font:400 11px/1.9 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--soul)}
+.screen dd{font-size:17px}
+.screen .info[data-swap]{animation:swap .24s steps(4)}
+@keyframes swap{from{opacity:0;transform:translateX(12px)}}
+
+/* ---------- bestiary ---------- */
+.bestiary{background:var(--ink)}
+.boss{display:grid;grid-template-columns:1fr 1.1fr;gap:0;background:var(--abyss);margin-bottom:24px}
+.boss .art{display:flex;align-items:flex-end;justify-content:center;padding:48px 24px 0;background:radial-gradient(circle at 50% 70%,rgba(143,227,245,.16),transparent 60%)}
+.boss .art img{height:calc(141px * 3);width:auto;max-width:100%}
+.boss .body{padding:48px 44px}
+.boss .tag{display:inline-block;background:var(--blood);color:var(--bone);padding:6px 10px;margin-bottom:16px}
+.boss h3{font-size:clamp(56px,6vw,84px);margin-bottom:14px}
+.boss ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+.boss ul li{background:var(--deep);padding:6px 12px;font-size:15px}
+.foes{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.foe{background:var(--abyss);display:flex;flex-direction:column}
+.foe .art{height:300px;display:flex;align-items:flex-end;justify-content:center;padding:24px 12px 0;border-bottom:var(--u) solid var(--deep)}
+.foe .art img{height:calc(var(--h) * 2.4px);width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+.foe .body{padding:22px 22px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.foe .label{color:var(--soul)}
+.foe h3{font-size:38px}
+.foe p{font-size:16px;opacity:.85}
+.foe .weak{margin-top:auto;font-size:15px}
+.foe .weak b,.boss .weak b{font:400 11px var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--soul);margin-right:6px}
+.stats{display:grid;gap:6px;margin:6px 0 4px}
+.stat{display:grid;grid-template-columns:34px 1fr 40px;align-items:center;gap:10px;font:400 11px var(--label);letter-spacing:.06em}
+.stat .v{text-align:right;font-size:11px}
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:10px}
+.bar i{background:#1F2A4A}
+.bar i.on{background:var(--soul)}
+.stat.hp .bar i.on{background:var(--blood)}
+.bar.over i.on{animation:pulse 1.2s steps(2) infinite}
+@keyframes pulse{50%{background:var(--bone)}}
+
+/* ---------- studio ---------- */
+.studio{background:var(--abyss)}
+.studio .intro{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center;margin-bottom:72px}
+.studio .intro img{width:220px;height:auto}
+.studio .intro p{font-size:22px;max-width:40ch}
+.studio .intro p + p{font-size:18px;opacity:.75;margin-top:14px}
+.party{display:grid;grid-template-columns:repeat(5,1fr);gap:24px 20px;list-style:none}
+.member figure{display:flex;flex-direction:column;gap:12px}
+.member .face{position:relative;aspect-ratio:1;background:var(--ink)}
+.member .face img{position:absolute;inset:0;width:100%;height:100%}
+.member .face .color{opacity:0;transition:opacity .2s steps(3)}
+.member:hover .face .color,.member:focus-within .face .color{opacity:1}
+.member figcaption b{display:block;font-weight:600;font-size:18px;line-height:1.2}
+.member figcaption span{font:400 10px/1.5 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--soul)}
+
+/* ---------- signal / newsletter ---------- */
+.signal{background:var(--abyss);padding:40px 0 120px}
+.signal .box{background:var(--tide);padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.signal h2{font-size:clamp(52px,6vw,88px)}
+.signal p{margin-top:12px;max-width:38ch}
+.signal form{display:flex;flex-direction:column;gap:12px}
+.signal label{font:400 12px var(--label);letter-spacing:.1em;text-transform:uppercase}
+.signal .row{display:flex;gap:12px}
+.signal input{flex:1;min-width:0;padding:14px 16px;background:var(--bone);color:var(--ink);border:0;font:400 18px var(--body);box-shadow:inset var(--u) var(--u) 0 rgba(0,0,0,.25)}
+.signal input:focus-visible{outline-offset:0}
+.signal .msg{min-height:1.5em;font-size:16px}
+.signal .msg[data-state=error]{color:#FFD0D0}
+
+footer{background:#04060F;padding:40px 0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;align-items:center}
+footer nav{display:flex;gap:24px}
+footer a{text-decoration-thickness:2px;text-underline-offset:4px}
+footer .credit{opacity:.6}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .rail{display:none}
+  .limbo .wrap{grid-template-columns:1fr}
+  .limbo .copy{padding-bottom:0}
+  .stage .hero-sprite{--px:3}
+  .pillars{grid-template-columns:1fr}
+  .select{grid-template-columns:1fr}
+  .roster{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .roster button{grid-template-columns:48px;min-width:auto;padding:8px}
+  .roster button .thumb{width:48px;height:48px}
+  .roster button .thumb img{height:48px}
+  .roster button .txt{display:none}
+  .screen{grid-template-columns:1fr}
+  .screen .plinth{min-height:300px}
+  .screen .plinth img{height:calc(var(--h) * 1.9px)}
+  .boss{grid-template-columns:1fr}
+  .boss .art img{height:calc(141px * 2)}
+  .foes{grid-template-columns:repeat(2,1fr)}
+  .party{grid-template-columns:repeat(3,1fr)}
+  .signal .box{grid-template-columns:1fr;padding:36px 28px}
+  .depth header{grid-template-columns:1fr}
+  .depth header p{justify-self:start}
+}
+@media (max-width:640px){
+  body{font-size:17px}
+  .nav ul{display:none}
+  .depth{padding:88px 0}
+  .foes{grid-template-columns:1fr}
+  .party{grid-template-columns:repeat(2,1fr)}
+  .studio .intro{grid-template-columns:1fr;gap:28px}
+  .studio .intro img{width:150px}
+  .signal .row{flex-direction:column}
+  .boss .body,.screen .info{padding:32px 24px}
+  .screen dl{grid-template-columns:1fr;gap:4px}
+  .screen dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .souls{display:none}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="MidWorld Studios home">
+      <img class="px" src="img/logo-midworld.png" alt="" width="36" height="44">
+      <span>MIDWORLD<br>STUDIOS</span>
+    </a>
+    <ul>
+      <li><a href="#game">The game</a></li>
+      <li><a href="#bloodline">Bloodline</a></li>
+      <li><a href="#bestiary">Bestiary</a></li>
+      <li><a href="#studio">Studio</a></li>
+    </ul>
+  </div>
+</nav>
+
+<nav class="rail" aria-label="Descent">
+  <a href="#top"><span>Limbo</span><i></i></a>
+  <a href="#game"><span>The descent</span><i></i></a>
+  <a href="#bloodline"><span>Bloodline</span><i></i></a>
+  <a href="#bestiary"><span>Bestiary</span><i></i></a>
+  <a href="#studio"><span>The makers</span><i></i></a>
+</nav>
+
+<main>
+<!-- LIMBO -->
+<section class="limbo" id="top" data-depth>
+  <div class="souls" aria-hidden="true">
+    <i style="left:8%;--d:14s;--w:-2s;--x:30px"></i>
+    <i style="left:18%;--d:11s;--w:-7s;--s:4px;--x:-20px"></i>
+    <i style="left:33%;--d:16s;--w:-4s;--x:12px"></i>
+    <i style="left:47%;--d:12s;--w:-9s;--s:4px;--x:40px"></i>
+    <i style="left:58%;--d:18s;--w:-1s;--x:-30px"></i>
+    <i style="left:69%;--d:13s;--w:-11s;--s:12px;--x:16px"></i>
+    <i style="left:81%;--d:15s;--w:-5s;--s:4px;--x:-12px"></i>
+    <i style="left:92%;--d:17s;--w:-8s;--x:24px"></i>
+  </div>
+  <div class="wrap">
+    <div class="copy">
+      <p class="label eyebrow">MidWorld Studios presents</p>
+      <img class="game-logo px" src="img/logo-ir.png" alt="Infernal Retribution" width="236" height="104">
+      <h1>Die. Inherit. <em>Descend.</em></h1>
+      <p class="lede">A 2D roguelike through Dante’s Inferno. You are the last heir of a bloodline of heroes, and every death makes the family stronger.</p>
+      <div class="cta">
+        <a class="btn notch" href="#signal">Get launch news</a>
+        <a class="btn btn--ghost notch" href="https://www.instagram.com/midworldstudios/" target="_blank" rel="noopener">Follow on Instagram ↗</a>
+      </div>
+    </div>
+    <div class="stage">
+      <img class="hero-sprite px" src="img/templar.png" alt="The player character: a templar knight in steel plate holding a short sword" width="88" height="144">
+    </div>
+  </div>
+  <div class="ground"></div>
+</section>
+
+<div class="seam" style="--from:var(--mist);--to:var(--tide)" aria-hidden="true"></div>
+
+<!-- THE GAME -->
+<section class="depth game" id="game" data-depth>
+  <div class="wrap">
+    <header>
+      <p class="label">Infernal Retribution</p>
+      <h2>Sent to hell<br>as punishment</h2>
+      <p>A cursed templar, descended from warriors sworn to fight demons, defies his fate and is cast into the Inferno. His quest: defeat the demon king and free his bloodline.</p>
+    </header>
+    <div class="pillars">
+      <article class="pillar notch">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#8FE3F5" d="M9 1h2v2h-1v1H9v1H8v1H7v1H6V6H5V5h1V4h1V3h1V2h1z"/><path fill="#E8F0FB" d="M3 6h1v1h1v1h1v1H5v1H4v1H2v-1H1V9h1V8h1z"/></svg>
+        <h3>Fast, close combat</h3>
+        <p>Read the enemy, dodge, strike. Skeletons block and charge, wraiths burn the floor, and bosses punish anyone who stands still.</p>
+      </article>
+      <article class="pillar notch">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#B8323A" d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1z"/><path fill="#E8F0FB" d="M3 3h1v1H3z"/></svg>
+        <h3>Death is an inheritance</h3>
+        <p>Each run ends, but the family remains. Meet your ancestors in the underworld and take up their weapons: spear, twin daggers, war axe.</p>
+      </article>
+      <article class="pillar notch">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#8FE3F5" d="M1 1h10v2H1zM2 4h8v2H2zM3 7h6v2H3zM4 10h4v1H4z"/></svg>
+        <h3>Dante’s Inferno</h3>
+        <p>Descend layer by layer through a hell drawn in pixel art and inspired by the <i>Divine Comedy</i>, from the fog of Limbo down.</p>
+      </article>
+    </div>
+    <div class="status label">
+      <span class="notch">Roguelike</span><span class="notch">2D pixel art</span><span class="notch">In development</span>
+    </div>
+  </div>
+</section>
+
+<div class="seam" style="--from:var(--tide);--to:var(--deep)" aria-hidden="true"></div>
+
+<!-- BLOODLINE -->
+<section class="depth bloodline" id="bloodline" data-depth>
+  <div class="wrap">
+    <header>
+      <p class="label">The bloodline</p>
+      <h2>Your ancestors<br>are waiting below</h2>
+      <p>Four heroes of the family, each the master of one weapon. Find them in the underworld to unlock what they knew.</p>
+    </header>
+    <div class="select">
+      <div class="roster" role="tablist" aria-label="Choose a hero"></div>
+      <div class="screen notch" role="tabpanel" id="hero-panel">
+        <div class="plinth"><img class="px" id="hero-img" alt=""></div>
+        <div class="info" id="hero-info"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="seam" style="--from:var(--deep);--to:var(--ink)" aria-hidden="true"></div>
+
+<!-- BESTIARY -->
+<section class="depth bestiary" id="bestiary" data-depth>
+  <div class="wrap">
+    <header>
+      <p class="label">Bestiary · Level 1</p>
+      <h2>What waits<br>in the dark</h2>
+      <p>Know their weaknesses. Stats come straight from the design docs and will change as the game is balanced.</p>
+    </header>
+
+    <article class="boss notch">
+      <div class="art"><img class="px" src="img/cerberus.png" alt="Infernal Cerberus: a three-headed blue hound with glowing eyes and a barbed tail" width="146" height="141"></div>
+      <div class="body">
+        <span class="tag label notch">Boss</span>
+        <h3>Infernal Cerberus</h3>
+        <p>A three-headed guardian of the gate to the second level. It fights with elemental powers and lethal attacks, forcing you to keep moving and dodge with intent.</p>
+        <ul aria-label="Attacks">
+          <li class="notch">Elemental breath</li><li class="notch">Claw strike</li><li class="notch">Triple bite</li><li class="notch">Tail lash</li><li class="notch">Paralyzing roar</li>
+        </ul>
+        <div class="stats" data-stats="80,1200,60,50,120"></div>
+        <p class="weak" style="margin-top:16px"><b>Weak to</b>Ice · striking one head at a time · range and mobility</p>
+      </div>
+    </article>
+
+    <div class="foes">
+      <article class="foe notch">
+        <div class="art"><img class="px" src="img/enemy-skeleton-swords.png" style="--h:101" alt="Skeleton warrior wielding two glowing blue swords" width="81" height="101"></div>
+        <div class="body">
+          <span class="label">Melee</span>
+          <h3>Skeleton Duelist</h3>
+          <p>Bones and scraps of blue armor. Blocks with both blades, spins fast and charges straight at you.</p>
+          <div class="stats" data-stats="100,40,50,50,0"></div>
+          <p class="weak"><b>Weak to</b>Magic</p>
+        </div>
+      </article>
+      <article class="foe notch">
+        <div class="art"><img class="px" src="img/enemy-skeleton-shield.png" style="--h:135" alt="Caped skeleton champion with a crystal shield and broadsword" width="93" height="101"></div>
+        <div class="body">
+          <span class="label">Melee · Elite</span>
+          <h3>Skeleton Champion</h3>
+          <p>Heavy broadsword blows and a spinning strike that hits everything around it. Its cape trails behind it as it moves.</p>
+          <div class="stats" data-stats="60,120,40,40,0"></div>
+          <p class="weak"><b>Weak to</b>Ranged attacks · magic</p>
+        </div>
+      </article>
+      <article class="foe notch">
+        <div class="art"><img class="px" src="img/enemy-flyer.png" style="--h:96" alt="Giant fly with membranous wings, dripping green acid" width="77" height="96"></div>
+        <div class="body">
+          <span class="label">Flying</span>
+          <h3>Acid Fly</h3>
+          <p>Spits acid from the air, leaving puddles that burn, then flies out of sword reach.</p>
+          <div class="stats" data-stats="60,25,20,90,10"></div>
+          <p class="weak"><b>Weak to</b>Ranged attacks</p>
+        </div>
+      </article>
+      <article class="foe notch">
+        <div class="art"><img class="px" src="img/enemy-smoke.png" style="--h:114" alt="A wraith of black smoke with one glowing eye" width="261" height="343"></div>
+        <div class="body">
+          <span class="label">Ranged</span>
+          <h3>Smoke Wraith</h3>
+          <p>Floats out of reach and hurls fireballs that leave burning zones. Hard to hit: its body barely exists.</p>
+          <div class="stats" data-stats="30,70,10,80,50"></div>
+          <p class="weak"><b>Weak to</b>Wind · magic</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="seam" style="--from:var(--ink);--to:var(--abyss)" aria-hidden="true"></div>
+
+<!-- STUDIO -->
+<section class="depth studio" id="studio" data-depth>
+  <div class="wrap">
+    <header>
+      <p class="label">The makers</p>
+      <h2>MidWorld Studios</h2>
+    </header>
+    <div class="intro">
+      <img class="px" src="img/logo-midworld.png" alt="MidWorld Studios logo: a pixel-art knight helmet" width="510" height="625">
+      <div>
+        <p>We’re a new studio making 2D games. Developers, artists, animators, a composer and writers, all working on one descent into hell.</p>
+        <p>Infernal Retribution is our first game.</p>
+      </div>
+    </div>
+    <ul class="party" id="party" aria-label="Team"></ul>
+  </div>
+</section>
+
+<!-- SIGNUP -->
+<section class="signal" id="signal">
+  <div class="wrap">
+    <div class="box notch">
+      <div>
+        <h2>Hear when the gates open</h2>
+        <p>Release news and playtest invites. A few emails a year, nothing else.</p>
+      </div>
+      <form id="signup" data-endpoint="" novalidate>
+        <label for="email">Email address</label>
+        <div class="row">
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="btn notch" type="submit">Subscribe</button>
+        </div>
+        <p class="msg" id="signup-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 MidWorld Studios</span>
+    <span class="credit">Character art by Carlos Carrasco</span>
+    <nav aria-label="Social"><a href="https://www.instagram.com/midworldstudios/" target="_blank" rel="noopener">Instagram</a></nav>
+  </div>
+</footer>
+
+<script>
+/* ---- bloodline data ---- */
+const heroes = [
+  {id:"templar", name:"The Templar", role:"You · the last heir", weapon:"Short sword", h:144, src:"img/templar.png",
+   alt:"Templar knight in steel plate with a short sword",
+   rows:[["Origin","A cursed templar, sent into the Inferno as punishment."],["Quest","Defeat the demon king and free the bloodline."],["Grows by","Meeting ancestors, who teach him their weapons."]]},
+  {id:"roman", name:"Roman Legionary", role:"Ancestor · 1st century AD", weapon:"Master of the sword", h:141, src:"img/ancestor-roman.png",
+   alt:"Roman legionary in segmented armor with a red-plumed helmet",
+   rows:[["Who","A veteran of high rank in the Roman army."],["Nature","Disciplined and analytical. Follows orders, plans every step."],["Fears","Chaos undoing everything Rome built."]]},
+  {id:"macedonian", name:"Macedonian Hoplite", role:"Ancestor · 4th century BC", weapon:"Master of the spear", h:149, src:"img/ancestor-macedonian.png",
+   alt:"Macedonian hoplite in bronze armor and a purple cloak holding a long spear",
+   rows:[["Who","One of Alexander the Great’s trusted phalanx."],["Nature","Methodical and calm. Patience is his sharpest weapon."],["Fears","That his legacy will be forgotten."]]},
+  {id:"egyptian", name:"Egyptian Assassin", role:"Ancestor · 14th century BC", weapon:"Master of the twin daggers", h:143, src:"img/ancestor-daggers.png",
+   alt:"Egyptian warrior noble in white and gold with a curved dagger in each hand",
+   rows:[["Who","A noble warrior, trained in Egyptian mysticism and the art of the blade."],["Nature","Reserved and strategic, always a move ahead."],["Fears","Chaos and dishonor to her line."]]},
+  {id:"norse", name:"Norse Barbarian", role:"Ancestor · clan war leader", weapon:"Master of the war axe", h:143, src:"img/ancestor-barbarian.png",
+   alt:"Bearded Norse barbarian in fur and chainmail with a huge double-bladed axe",
+   rows:[["Who","A clan warrior whose rank was earned in battle."],["Nature","Savage in a fight, loyal to his own."],["Fears","Not death, only dying without honor."]]}
+];
+const roster = document.querySelector(".roster"), img = document.getElementById("hero-img"), info = document.getElementById("hero-info");
+heroes.forEach((h,i)=>{
+  const b=document.createElement("button");
+  b.className="notch"; b.role="tab"; b.id="tab-"+h.id; b.setAttribute("aria-controls","hero-panel");
+  b.innerHTML=`<span class="thumb"><img class="px" src="${h.src}" alt=""></span><span class="txt"><b>${h.name}</b><small>${h.weapon}</small></span>`;
+  b.setAttribute("aria-label",h.name);
+  b.addEventListener("click",()=>pick(i,true));
+  roster.append(b);
+});
+roster.addEventListener("keydown",e=>{
+  const tabs=[...roster.children], i=tabs.indexOf(document.activeElement);
+  const n={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+  if(n!==undefined&&i>-1){e.preventDefault();const j=(i+n+tabs.length)%tabs.length;pick(j,true);tabs[j].focus();}
+});
+function pick(i,anim){
+  const h=heroes[i];
+  [...roster.children].forEach((b,j)=>{b.setAttribute("aria-selected",j===i);b.tabIndex=j===i?0:-1;});
+  document.getElementById("hero-panel").setAttribute("aria-labelledby","tab-"+h.id);
+  img.src=h.src; img.alt=h.alt; img.style.setProperty("--h",h.h);
+  info.innerHTML=`<p class="label">${h.role}</p><h3>${h.name}</h3><p class="weapon">${h.weapon}</p><dl>${h.rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>`;
+  if(anim){info.removeAttribute("data-swap");void info.offsetWidth;info.setAttribute("data-swap","");}
+}
+pick(0,false);
+
+/* ---- stat bars ---- */
+const statDefs=[["ATK",10],["HP",20],["DEF",10],["SPD",10],["MAG",10]]; // points per pip
+document.querySelectorAll("[data-stats]").forEach(el=>{
+  el.dataset.stats.split(",").map(Number).forEach((v,k)=>{
+    const [name,per]=statDefs[k], on=Math.min(10,Math.round(v/per)), over=v>per*10;
+    el.insertAdjacentHTML("beforeend",
+      `<div class="stat ${name==="HP"?"hp":""}" aria-label="${name} ${v}"><span>${name}</span><span class="bar ${over?"over":""}">${"<i class=on></i>".repeat(on)}${"<i></i>".repeat(10-on)}</span><span class="v">${v}</span></div>`);
+  });
+});
+
+/* ---- team ---- */
+const team=[
+  ["Juan Pablo Salazar","Executive producer","juan-pablo-salazar"],
+  ["Edwin Sanabria","Game director & producer","edwin-sanabria"],
+  ["Geovanny Llanos","Co-producer","geovanny-llanos"],
+  ["Daniel Díaz","Project manager","daniel-diaz"],
+  ["Diego Centeno","Tech lead","diego-centeno"],
+  ["Carlos Carrasco","Concept artist & 2D animator","carlos-carrasco"],
+  ["Dario Silva","Composer & sound designer","dario-silva"],
+  ["Rodrigo Viñán","Developer","rodrigo-vinan"],
+  ["Jordan Borja","Developer","jordan-borja"],
+  ["Jefferson Sandoval","Developer","jefferson-sandoval"]
+];
+document.getElementById("party").innerHTML=team.map(([n,r,f])=>
+  `<li class="member" tabindex="0"><figure><div class="face notch"><img class="px" src="img/team/${f}-tone.png" alt="Portrait of ${n}"><img class="px color" src="img/team/${f}.png" alt=""></div><figcaption><b>${n}</b><span>${r}</span></figcaption></figure></li>`).join("");
+
+/* ---- descent rail ---- */
+const links=[...document.querySelectorAll(".rail a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){links.forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+e.target.id));}
+}),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("[data-depth]").forEach(s=>io.observe(s));
+
+/* ---- signup ---- */
+const form=document.getElementById("signup"), msg=document.getElementById("signup-msg");
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=form.email.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.dataset.state="error";msg.textContent="Enter an email address like name@example.com.";form.email.focus();return;}
+  const url=form.dataset.endpoint;
+  if(!url){msg.dataset.state="error";msg.innerHTML='Signup opens soon. Until then, follow <a href="https://www.instagram.com/midworldstudios/" target="_blank" rel="noopener">@midworldstudios</a> for news.';return;}
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
+    if(!r.ok) throw 0;
+    msg.dataset.state="ok"; msg.textContent="Subscribed. We’ll write when the gates open."; form.reset();
+  }catch{msg.dataset.state="error";msg.textContent="Couldn’t subscribe right now. Check your connection and try again.";}
+});
+</script>
+</body>
+</html>
